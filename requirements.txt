@@ -1,6 +1,6 @@
 fastapi>=0.168.0
 uvicorn[standard]>=0.34.0
-sqlalchemy>=2.0.40
+sqlalchemy[asyncio]>=2.0.40
 psycopg[binary]>=3.2.6
 pydantic-settings>=2.9.0
 prometheus-client>=0.21.1
