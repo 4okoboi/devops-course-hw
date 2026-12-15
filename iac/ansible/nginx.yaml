@@ -1,0 +1,90 @@
+---
+- name: Deploy Nginx web server with custom HTML page
+  hosts: webservers
+  become: true
+
+  vars:
+    site_name: devops-iac
+    site_port: 80
+    site_title: "DevOps IaC Homework — Terraform (libvirt) + Ansible"
+    student_name: "Закиров Камиль, группа 11-311"
+    site_root: /var/www/devops-iac
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ensure nginx service is started and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Create site root directory
+      ansible.builtin.file:
+        path: "{{ site_root }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Deploy custom index.html
+      ansible.builtin.template:
+        src: index.html
+        dest: "{{ site_root }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: "0644"
+
+    - name: Remove default nginx site symlink
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Deploy nginx site config
+      ansible.builtin.template:
+        src: site.conf
+        dest: "/etc/nginx/sites-available/{{ site_name }}.conf"
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Enable custom nginx site
+      ansible.builtin.file:
+        src: "/etc/nginx/sites-available/{{ site_name }}.conf"
+        dest: "/etc/nginx/sites-enabled/{{ site_name }}.conf"
+        state: link
+      notify: Reload nginx
+
+    - name: Flush handlers before verification
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify that nginx responds with HTTP 200
+      ansible.builtin.uri:
+        url: "http://localhost:{{ site_port }}"
+        status_code: 200
+        return_content: true
+      register: page
+      retries: 5
+      delay: 2
+      until: page.status == 200
+
+    - name: Print accessible URL
+      ansible.builtin.debug:
+        msg: "Nginx is live at http://{{ ansible_default_ipv4.address | default(inventory_hostname) }}:{{ site_port }}"
+
+  handlers:
+    - name: Validate nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+      listen: Reload nginx
+
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      listen: Reload nginx
