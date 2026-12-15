@@ -1,7 +1,7 @@
 # Шпаргалка для защиты всех 4 ДЗ (DevOps)
 
 Репозиторий со всем кодом: `https://github.com/4okoboi/devops-course-hw`  
-Рабочая папка на Mac: `/Users/kamilzakirov/.t3/scratch/2026-12-15-https-docs-google-com-spreadsheets-08de4f85/devops-hw`
+Рабочая папка на Mac: `~/Projects/devops-hw`
 
 Все ДЗ (кроме IaC) сделаны на одном **12-factor** сервисе **Tasks API** (FastAPI + PostgreSQL + Dockerfile + `/health` + `/metrics` + JSON-логи в stdout + OpenTelemetry).
 
@@ -86,7 +86,7 @@ curl http://localhost:8080/tasks
 
 ### Подготовка перед показом
 ```bash
-cd /Users/kamilzakirov/.t3/scratch/2026-12-15-https-docs-google-com-spreadsheets-08de4f85/devops-hw/observability
+cd ~/Projects/devops-hw/observability
 docker compose ps   # если остановлены: docker compose up -d
 ```
 Сгенерировать живой трафик прямо перед/во время показа:
