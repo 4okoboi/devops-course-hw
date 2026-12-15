@@ -40,7 +40,7 @@ jobs:
           failure-threshold: warning
 
       - name: Trivy filesystem scan (Source SCA & secrets)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -54,7 +54,7 @@ jobs:
         run: docker build -t tasks-app:${{ github.sha }} .
 
       - name: Trivy container image scan (SARIF report)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: tasks-app:${{ github.sha }}
           format: sarif
@@ -71,7 +71,7 @@ jobs:
           path: trivy-results.sarif
 
       - name: Trivy container image gate (fail on CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: tasks-app:${{ github.sha }}
           format: table
