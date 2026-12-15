@@ -5,6 +5,7 @@
 1. **ДЗ DevSecOps (10 б.)** — `.github/workflows/secops-ci.yml`
 2. **ДЗ Kubernetes на k3s (30 б.)** — `helm/tasks-app/` + `k8s/`
 3. **ДЗ Наблюдаемость / OpenTelemetry (20 б.)** — `observability/`
+4. **ДЗ IaC: Terraform (libvirt) + Ansible (Nginx) (25 б.)** — `iac/`
 
 ---
 
@@ -93,3 +94,32 @@ UI-интерфейсы:
 - **Grafana (Metrics + Logs):** http://localhost:3000/d/tasks-observability (вход без пароля или `admin`/`admin`)
 - **Prometheus:** http://localhost:9090
 - **Jaeger (Traces):** http://localhost:16686
+
+---
+
+## 4. IaC: Terraform (libvirt) + Ansible (Nginx) (`iac/`)
+
+- **Terraform (`iac/terraform/`)** с провайдером `dmacvicar/libvirt` (`0.8.3`) создаёт виртуальную машину `iac-web-vm` с cloud-init (SSH-ключ + пользователь `ubuntu`) и автоматически генерирует `iac/ansible/inventory.ini` с её IP-адресом.
+- **Ansible (`iac/ansible/nginx.yaml`)** подключается по SSH к созданной VM, устанавливает `nginx`, разворачивает кастомную HTML-страницу (`templates/index.html`) и конфиг сайта (`templates/site.conf`), валидирует конфиг (`nginx -t`), перезагружает сервис и проверяет ответ `HTTP 200`.
+
+### Запуск локально (внутри Linux VM `iac-host` с KVM на Apple Silicon)
+```bash
+# 1. Зайти в Linux VM с libvirt/KVM, Terraform и Ansible
+limactl shell iac-host
+
+# 2. Создать VM через Terraform
+cd /Users/kamilzakirov/.t3/scratch/2026-12-15-https-docs-google-com-spreadsheets-08de4f85/devops-hw/iac/terraform
+terraform init
+terraform apply -auto-approve
+terraform output
+
+# 3. Проверить VM в libvirt
+sudo virsh list --all
+
+# 4. Развернуть Nginx с HTML-страницей через Ansible
+cd ../ansible
+ansible-playbook nginx.yaml
+
+# 5. Проверить HTTP-ответ от созданной VM
+curl http://$(terraform -chdir=../terraform output -raw vm_ip)
+```
