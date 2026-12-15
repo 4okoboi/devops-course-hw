@@ -17,6 +17,6 @@ kubectl create secret generic minio-creds \
 
 kubectl apply -f k8s/minio.yaml
 kubectl wait --for=condition=complete job/minio-create-bucket --timeout=180s
-kubectl apply -f k8s/objectstore.yaml
+kubectl apply -f k8s/barmanobjectstore.yaml
 
 helm upgrade --install tasks ./helm/tasks-app
