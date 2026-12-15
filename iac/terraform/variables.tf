@@ -31,7 +31,7 @@ variable "disk_size_gb" {
 variable "base_image_source" {
   description = "Local path or URL to base cloud image (qcow2/img)"
   type        = string
-  default     = "/var/lib/libvirt/images/debian-12-arm64.qcow2"
+  default     = "/var/lib/libvirt/images/ubuntu-24.04-amd64.img"
 }
 
 variable "ssh_public_key_path" {
@@ -40,14 +40,20 @@ variable "ssh_public_key_path" {
   default     = "~/.ssh/id_ed25519.pub"
 }
 
-variable "vm_machine" {
-  description = "QEMU machine type (set to 'virt' on arm64, null on amd64)"
+variable "vm_type" {
+  description = "Libvirt domain virtualization type (kvm or qemu)"
   type        = string
-  default     = "virt"
+  default     = "qemu"
 }
 
-variable "vm_firmware" {
-  description = "UEFI firmware path (required on arm64, null on amd64)"
+variable "vm_arch" {
+  description = "VM CPU architecture"
   type        = string
-  default     = "/usr/share/AAVMF/AAVMF_CODE.fd"
+  default     = "x86_64"
+}
+
+variable "vm_machine" {
+  description = "QEMU machine type"
+  type        = string
+  default     = "pc"
 }

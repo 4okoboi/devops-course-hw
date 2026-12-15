@@ -126,12 +126,12 @@ curl -s http://localhost:8000/error-demo   # вызовет 500 для граф�
 limactl shell iac-host
 
 # 1. Показать манифесты Terraform и статус созданной VM
-cd /Users/kamilzakirov/.t3/scratch/2026-12-15-https-docs-google-com-spreadsheets-08de4f85/devops-hw/iac/terraform
+cd ~/iac/terraform
 terraform output
-sudo virsh list --all
+virsh list --all
 
 # 2. Показать сгенерированный inventory и идемпотентный прогон Ansible
-cd ../ansible
+cd ~/iac/ansible
 cat inventory.ini
 ansible-playbook nginx.yaml
 

@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "==> 1. Installing libvirt, QEMU (arm64 + UEFI), cloud-image tools, Ansible..."
+echo "==> 1. Installing libvirt, QEMU (x86_64), cloud-image tools, Ansible..."
 sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-  qemu-system-arm \
-  qemu-efi-aarch64 \
+  qemu-system-x86 \
   qemu-utils \
   libvirt-daemon-system \
   libvirt-clients \
@@ -62,10 +61,10 @@ if [ ! -f "$HOME/.ssh/id_ed25519" ]; then
   ssh-keygen -t ed25519 -f "$HOME/.ssh/id_ed25519" -N "" -q
 fi
 
-echo "==> 6. Downloading lightweight Debian 12 ARM64 cloud image..."
-IMG_PATH="/var/lib/libvirt/images/debian-12-arm64.qcow2"
+echo "==> 6. Downloading lightweight Ubuntu 24.04 amd64 cloud image..."
+IMG_PATH="/var/lib/libvirt/images/ubuntu-24.04-amd64.img"
 if [ ! -f "$IMG_PATH" ]; then
-  sudo curl -fSL "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-generic-arm64.qcow2" -o "$IMG_PATH"
+  sudo curl -fSL "https://cloud-images.ubuntu.com/minimal/releases/noble/release/ubuntu-24.04-minimal-cloudimg-amd64.img" -o "$IMG_PATH"
   sudo chmod 644 "$IMG_PATH"
 fi
 

@@ -107,17 +107,17 @@ UI-интерфейсы:
 # 1. Зайти в Linux VM с libvirt/KVM, Terraform и Ansible
 limactl shell iac-host
 
-# 2. Создать VM через Terraform
-cd /Users/kamilzakirov/.t3/scratch/2026-12-15-https-docs-google-com-spreadsheets-08de4f85/devops-hw/iac/terraform
+# 2. Создать VM через Terraform (в ~/iac внутри VM)
+cd ~/iac/terraform
 terraform init
 terraform apply -auto-approve
 terraform output
 
 # 3. Проверить VM в libvirt
-sudo virsh list --all
+virsh list --all
 
 # 4. Развернуть Nginx с HTML-страницей через Ansible
-cd ../ansible
+cd ~/iac/ansible
 ansible-playbook nginx.yaml
 
 # 5. Проверить HTTP-ответ от созданной VM

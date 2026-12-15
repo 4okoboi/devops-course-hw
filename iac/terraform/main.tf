@@ -32,15 +32,12 @@ resource "libvirt_cloudinit_disk" "init" {
 
 resource "libvirt_domain" "vm" {
   name      = var.vm_name
+  type      = var.vm_type
+  arch      = var.vm_arch
+  machine   = var.vm_machine
   memory    = var.vm_memory
   vcpu      = var.vm_vcpu
-  machine   = var.vm_machine
-  firmware  = var.vm_firmware
   cloudinit = libvirt_cloudinit_disk.init.id
-
-  cpu {
-    mode = "host-passthrough"
-  }
 
   disk {
     volume_id = libvirt_volume.disk.id
