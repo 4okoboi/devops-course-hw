@@ -136,7 +136,7 @@ cat inventory.ini
 ansible-playbook nginx.yaml
 
 # 3. Показать, что Nginx внутри созданной VM отдаёт нашу HTML-страницу
-curl -i http://$(terraform -chdir=../terraform output -raw vm_ip)
+curl --noproxy '*' -i http://$(terraform -chdir=../terraform output -raw vm_ip)
 ```
 
 ### Что рассказать (1–2 минуты)

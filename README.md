@@ -121,5 +121,5 @@ cd ~/iac/ansible
 ansible-playbook nginx.yaml
 
 # 5. Проверить HTTP-ответ от созданной VM
-curl http://$(terraform -chdir=../terraform output -raw vm_ip)
+curl --noproxy '*' http://$(terraform -chdir=../terraform output -raw vm_ip)
 ```
