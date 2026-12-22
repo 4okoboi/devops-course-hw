@@ -6,8 +6,6 @@
   vars:
     site_name: devops-iac
     site_port: 80
-    site_title: "DevOps IaC Homework — Terraform (libvirt) + Ansible"
-    student_name: "Закиров Камиль, группа 11-311"
     site_root: /var/www/devops-iac
 
   tasks:
@@ -32,9 +30,9 @@
         group: www-data
         mode: "0755"
 
-    - name: Deploy custom index.html
-      ansible.builtin.template:
-        src: index.html
+    - name: Deploy index.html
+      ansible.builtin.copy:
+        src: templates/index.html
         dest: "{{ site_root }}/index.html"
         owner: www-data
         group: www-data
@@ -75,7 +73,7 @@
 
     - name: Print accessible URL
       ansible.builtin.debug:
-        msg: "Nginx is live at http://{{ ansible_default_ipv4.address | default(inventory_hostname) }}:{{ site_port }}"
+        msg: "Nginx is live at http://{{ inventory_hostname }}:{{ site_port }}"
 
   handlers:
     - name: Validate nginx configuration
