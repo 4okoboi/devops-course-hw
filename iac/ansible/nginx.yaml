@@ -57,6 +57,10 @@
         state: link
       notify: Reload nginx
 
+    - name: Show site URL
+      ansible.builtin.debug:
+        msg: "http://{{ inventory_hostname }}:{{ site_port }}"
+
   handlers:
     - name: Validate nginx configuration
       ansible.builtin.command: nginx -t
