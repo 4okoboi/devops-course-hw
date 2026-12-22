@@ -59,6 +59,6 @@ resource "local_file" "ansible_inventory" {
   filename = "${path.module}/../ansible/inventory.ini"
   content  = <<-EOF
     [webservers]
-    ${libvirt_domain.vm.network_interface[0].addresses[0]} ansible_user=ubuntu
+    ${try(libvirt_domain.vm.network_interface[0].addresses[0], "")} ansible_user=ubuntu
   EOF
 }

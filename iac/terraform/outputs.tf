@@ -5,5 +5,5 @@ output "vm_name" {
 
 output "vm_ip" {
   description = "IP address assigned to the VM via libvirt DHCP"
-  value       = libvirt_domain.vm.network_interface[0].addresses[0]
+  value       = try(libvirt_domain.vm.network_interface[0].addresses[0], "")
 }
