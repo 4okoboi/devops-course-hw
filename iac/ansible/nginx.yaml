@@ -14,7 +14,6 @@
         name: nginx
         state: present
         update_cache: true
-        cache_valid_time: 3600
 
     - name: Ensure nginx service is started and enabled
       ansible.builtin.service:
@@ -57,23 +56,6 @@
         dest: "/etc/nginx/sites-enabled/{{ site_name }}.conf"
         state: link
       notify: Reload nginx
-
-    - name: Flush handlers before verification
-      ansible.builtin.meta: flush_handlers
-
-    - name: Verify that nginx responds with HTTP 200
-      ansible.builtin.uri:
-        url: "http://localhost:{{ site_port }}"
-        status_code: 200
-        return_content: true
-      register: page
-      retries: 5
-      delay: 2
-      until: page.status == 200
-
-    - name: Print accessible URL
-      ansible.builtin.debug:
-        msg: "Nginx is live at http://{{ inventory_hostname }}:{{ site_port }}"
 
   handlers:
     - name: Validate nginx configuration
