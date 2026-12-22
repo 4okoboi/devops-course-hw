@@ -1,5 +1,5 @@
 ---
-- name: Установка и настройка Nginx с HTML-страницей
+- name: Deploy Nginx web server with custom HTML page
   hosts: webservers
   become: true
 
@@ -9,19 +9,19 @@
     site_root: /var/www/devops-iac
 
   tasks:
-    - name: Установка Nginx
+    - name: Install nginx
       ansible.builtin.apt:
         name: nginx
         state: present
         update_cache: true
 
-    - name: Запуск и добавление Nginx в автозагрузку
+    - name: Ensure nginx service is started and enabled
       ansible.builtin.service:
         name: nginx
         state: started
         enabled: true
 
-    - name: Создание директории сайта
+    - name: Create site root directory
       ansible.builtin.file:
         path: "{{ site_root }}"
         state: directory
@@ -29,7 +29,7 @@
         group: www-data
         mode: "0755"
 
-    - name: Копирование index.html
+    - name: Deploy index.html
       ansible.builtin.copy:
         src: templates/index.html
         dest: "{{ site_root }}/index.html"
@@ -37,34 +37,34 @@
         group: www-data
         mode: "0644"
 
-    - name: Удаление стандартного конфига Nginx
+    - name: Remove default nginx site symlink
       ansible.builtin.file:
         path: /etc/nginx/sites-enabled/default
         state: absent
-      notify: Перезагрузка Nginx
+      notify: Reload nginx
 
-    - name: Копирование конфига сайта из шаблона
+    - name: Deploy nginx site config
       ansible.builtin.template:
         src: site.conf
         dest: "/etc/nginx/sites-available/{{ site_name }}.conf"
         mode: "0644"
-      notify: Перезагрузка Nginx
+      notify: Reload nginx
 
-    - name: Включение конфига сайта (симлинк в sites-enabled)
+    - name: Enable custom nginx site
       ansible.builtin.file:
         src: "/etc/nginx/sites-available/{{ site_name }}.conf"
         dest: "/etc/nginx/sites-enabled/{{ site_name }}.conf"
         state: link
-      notify: Перезагрузка Nginx
+      notify: Reload nginx
 
   handlers:
-    - name: Проверка синтаксиса конфига Nginx
+    - name: Validate nginx configuration
       ansible.builtin.command: nginx -t
       changed_when: false
-      listen: Перезагрузка Nginx
+      listen: Reload nginx
 
-    - name: Перезагрузка сервиса Nginx
+    - name: Reload nginx
       ansible.builtin.service:
         name: nginx
         state: reloaded
-      listen: Перезагрузка Nginx
+      listen: Reload nginx
